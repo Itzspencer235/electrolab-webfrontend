@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState, useRef, useCallback } from 'react';
+import { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
@@ -8,7 +8,9 @@ import {
   Monitor, Settings, Battery, Wifi, Wrench,
 } from 'lucide-react';
 import { useLang } from '@/context/LangContext';
-import { getProducts, getTutorials, getCategories } from '@/lib/api';
+import { getTutorials } from '@/lib/api';
+import { useCatalog } from '@/context/CatalogContext';
+import CatalogOffline from '@/components/CatalogOffline';
 import ProductCard from '@/components/ProductCard';
 import DealsSection from '@/components/DealsSection';
 import { levelColor, levelLabel } from '@/lib/utils';
@@ -584,11 +586,15 @@ function TutorialStrip({ lang }: { lang: 'fr' | 'en' | 'ar' }) {
 ═══════════════════════════════════════════════════════════════════════════ */
 export default function HomePage() {
   const { lang } = useLang();
-  const [products,   setProducts]   = useState<any[]>([]);
   const [tutorials,  setTutorials]  = useState<any[]>([]);
-  const [categories, setCategories] = useState<string[]>([]);
   const [selCat,     setSelCat]     = useState('Tous');
-  const [loading,    setLoading]    = useState(true);
+  // Catalogue: saved copy first, refreshed in the background (CatalogContext)
+  const catalog = useCatalog();
+  const { categories } = catalog;
+  const loading  = catalog.showSkeleton;
+  const products = useMemo(
+    () => (selCat === 'Tous' ? catalog.products : catalog.products.filter(p => p.category === selCat)).slice(0, 8),
+    [catalog.products, selCat]);
   const [mounted,    setMounted]    = useState(false);
 
   const [heroRef,  heroIn]  = useInView(0.1);
@@ -604,15 +610,8 @@ export default function HomePage() {
 
   useEffect(() => {
     setMounted(true);
-    getCategories().then(setCategories);
-    getTutorials(lang).then(d => setTutorials(d.slice(0, 3)));
+    getTutorials(lang).then(d => setTutorials(d.slice(0, 3))).catch(() => {});
   }, [lang]);
-
-  useEffect(() => {
-    setLoading(true);
-    getProducts(lang, selCat === 'Tous' ? undefined : selCat)
-      .then(d => { setProducts(d.slice(0, 8)); setLoading(false); });
-  }, [lang, selCat]);
 
   const t = {
     fr: {
@@ -896,6 +895,8 @@ export default function HomePage() {
                 </div>
               ))}
             </div>
+          ) : catalog.showOffline ? (
+            <CatalogOffline onRetry={() => catalog.refresh(true)} />
           ) : products.length === 0 ? (
             <div className="text-center py-20 text-gray-400">
               <Package size={48} className="mx-auto mb-4 text-gray-200" />

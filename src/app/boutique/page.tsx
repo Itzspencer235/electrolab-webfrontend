@@ -1,9 +1,10 @@
 'use client';
-import { useEffect, useRef, useState, Suspense } from 'react';
+import { useEffect, useMemo, useRef, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Search, PackagePlus } from 'lucide-react';
 import { useLang } from '@/context/LangContext';
-import { getProducts, getCategories, getActiveSales, type ActiveSale } from '@/lib/api';
+import { useCatalog } from '@/context/CatalogContext';
+import CatalogOffline from '@/components/CatalogOffline';
 import { SaleBanner } from '@/components/DealsSection';
 import ProductCard from '@/components/ProductCard';
 import RequestProductModal from '@/components/RequestProductModal';
@@ -11,17 +12,22 @@ import RequestProductModal from '@/components/RequestProductModal';
 function BoutiqueContent() {
   const { lang } = useLang();
   const params   = useSearchParams();
-  const [sales, setSales] = useState<ActiveSale[]>([]);
-  useEffect(() => { getActiveSales(lang).then(setSales).catch(() => setSales([])); }, [lang]);
+  // Catalogue: saved copy first, refreshed in the background (CatalogContext)
+  const catalog = useCatalog();
+  const { sales, categories } = catalog;
+  useEffect(() => { catalog.refresh(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const [products,    setProducts]    = useState<any[]>([]);
   const [filtered,    setFiltered]    = useState<any[]>([]);
-  const [categories,  setCategories]  = useState<string[]>([]);
   const [selCat,      setSelCat]      = useState(params.get('category') || 'Tous');
   const [search,      setSearch]      = useState('');
-  const [loading,     setLoading]     = useState(true);
+  const loading = catalog.showSkeleton;
   // All product names (every category) — used to decide if a search found nothing at all
-  const [allNames,    setAllNames]    = useState<string[] | null>(null);
+  const allNames = useMemo(
+    () => (catalog.hasData ? catalog.products.map(p => (p.name || '').toLowerCase()) : null),
+    [catalog.products, catalog.hasData]);
+  const products = useMemo(
+    () => (selCat === 'Tous' ? catalog.products : catalog.products.filter(p => p.category === selCat)),
+    [catalog.products, selCat]);
   const [modal,       setModal]       = useState({ open: false, query: '', startAtForm: false });
   const promptedRef = useRef('');   // show the popup only once per search term
   const timerRef    = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -34,16 +40,6 @@ function BoutiqueContent() {
     ar: { title: 'المتجر',  search: 'ابحث عن منتج...',           all: 'الكل', results: 'منتج',
           cantFind: 'لم تجد ما تبحث عنه؟', request: 'اطلبه' },
   }[lang];
-
-  useEffect(() => {
-    getCategories().then(setCategories);
-  }, []);
-
-  useEffect(() => {
-    getProducts(lang)
-      .then((d: any[]) => setAllNames(d.map(p => (p.name || '').toLowerCase())))
-      .catch(() => setAllNames(null));
-  }, [lang]);
 
   // Back from login with ?request=<name> → open the form directly
   useEffect(() => {
@@ -67,12 +63,6 @@ function BoutiqueContent() {
     return () => clearTimeout(timerRef.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search, allNames]);
-
-  useEffect(() => {
-    setLoading(true);
-    getProducts(lang, selCat === 'Tous' ? undefined : selCat)
-      .then(d => { setProducts(d); setLoading(false); });
-  }, [lang, selCat]);
 
   useEffect(() => {
     if (!search.trim()) { setFiltered(products); return; }
@@ -124,6 +114,8 @@ function BoutiqueContent() {
             <div key={i} className="h-72 bg-gray-100 rounded-2xl animate-pulse" />
           ))}
         </div>
+      ) : catalog.showOffline ? (
+        <CatalogOffline onRetry={() => catalog.refresh(true)} />
       ) : filtered.length === 0 ? (
         <div className="text-center py-24 text-gray-400">
           <span className="text-5xl block mb-4">🔍</span>
