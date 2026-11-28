@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import ProductImage from '@/components/ProductImage';
 import Link  from 'next/link';
@@ -14,6 +14,8 @@ import { useCart }     from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
 import { getProduct, createOrder } from '@/lib/api';
 import { playSound } from '@/lib/sound';
+import { useCatalog } from '@/context/CatalogContext';
+import CatalogOffline from '@/components/CatalogOffline';
 import { formatPrice, whatsappUrl } from '@/lib/utils';
 import { finalPrice, discountOf } from '@/lib/pricing';
 import PriceTag, { DiscountBadge } from '@/components/PriceTag';
@@ -26,16 +28,45 @@ export default function ProductDetailPage() {
   const wishlist = useWishlist();
   const router   = useRouter();
 
+  const catalog = useCatalog();
   const [product,   setProduct]   = useState<any>(null);
   const [loading,   setLoading]   = useState(true);
+  const [offline,   setOffline]   = useState(false);
+  const [retry,     setRetry]     = useState(0);
+  const fresh = useRef(false); // the server's copy is on screen: don't overwrite it with a saved one
   const [selImg,    setSelImg]    = useState(0);
   const [tab,       setTab]       = useState('desc');
   const [copied,    setCopied]    = useState(false);
   const [orderOpen, setOrderOpen] = useState(false);
 
+  // Stale-while-revalidate: show the page saved last visit (or the shop's list
+  // entry: name, price, image) right away, then the fresh copy from the server.
   useEffect(() => {
-    getProduct(id, lang).then(d => { setProduct(d); setLoading(false); });
-  }, [id, lang]);
+    if (fresh.current) return;
+    const saved = catalog.cachedDetail(id, lang) ?? catalog.byId(id);
+    if (saved) { setProduct(saved); setLoading(false); }
+  }, [id, lang, catalog]);
+
+  useEffect(() => {
+    let live = true;
+    fresh.current = false;
+    setOffline(false);
+    getProduct(id, lang)
+      .then(d => {
+        if (!live) return;
+        fresh.current = true;
+        setProduct(d); setLoading(false);
+        if (d) catalog.saveDetail(id, lang, d);
+      })
+      .catch(e => {
+        if (!live) return;
+        const status = e?.response?.status;
+        if (status === 404 || status === 400) { fresh.current = true; setProduct(null); } // gone from the shop
+        else setOffline(true);  // network / server asleep: keep whatever is on screen
+        setLoading(false);
+      });
+    return () => { live = false; };
+  }, [id, lang, retry]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (loading) return (
     <div className="max-w-6xl mx-auto px-4 py-10 animate-pulse">
@@ -50,6 +81,10 @@ export default function ProductDetailPage() {
         </div>
       </div>
     </div>
+  );
+
+  if (!product && offline) return (
+    <CatalogOffline onRetry={() => { setLoading(true); setRetry(r => r + 1); }} />
   );
 
   if (!product) return (

@@ -5,6 +5,8 @@ import { LangProvider }     from '@/context/LangContext';
 import { AuthProvider }     from '@/context/AuthContext';
 import { CartProvider }     from '@/context/CartContext';
 import { WishlistProvider } from '@/context/WishlistContext';
+import { CatalogProvider }  from '@/context/CatalogContext';
+import ServiceWorker      from '@/components/ServiceWorker';
 import { useEffect }        from 'react';
 import { useAuth }          from '@/context/AuthContext';
 import { useCart }          from '@/context/CartContext';
@@ -46,6 +48,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
   const content = (
     <LangProvider>
+      <CatalogProvider>
+      <ServiceWorker />
       <AuthProvider>
         <CartProvider>
           <WishlistProvider>
@@ -63,6 +67,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </WishlistProvider>
         </CartProvider>
       </AuthProvider>
+      </CatalogProvider>
     </LangProvider>
   );
 

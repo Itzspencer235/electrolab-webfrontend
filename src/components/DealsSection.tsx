@@ -1,9 +1,10 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Flame, ChevronRight } from 'lucide-react';
 import { useLang } from '@/context/LangContext';
-import { getActiveSales, getProducts, type ActiveSale } from '@/lib/api';
+import { type ActiveSale } from '@/lib/api';
+import { useCatalog } from '@/context/CatalogContext';
 import { discountOf } from '@/lib/pricing';
 import ProductCard from '@/components/ProductCard';
 import Countdown from '@/components/Countdown';
@@ -46,16 +47,11 @@ export function SaleBanner({ sale }: { sale: ActiveSale }) {
 /** Home: sale banner + discounted products. Renders nothing when there are no deals. */
 export default function DealsSection() {
   const { lang } = useLang();
-  const [sales, setSales] = useState<ActiveSale[]>([]);
-  const [deals, setDeals] = useState<any[]>([]);
+  const { sales, products } = useCatalog();
+  const deals = useMemo(
+    () => products.filter(p => discountOf(p) > 0).sort((a, b) => discountOf(b) - discountOf(a)).slice(0, 8),
+    [products]);
   const t = (fr: string, en: string, ar: string) => (lang === 'en' ? en : lang === 'ar' ? ar : fr);
-
-  useEffect(() => {
-    getActiveSales(lang).then(setSales).catch(() => setSales([]));
-    getProducts(lang).then((list: any[]) =>
-      setDeals(list.filter(p => discountOf(p) > 0).sort((a, b) => discountOf(b) - discountOf(a)).slice(0, 8)),
-    ).catch(() => setDeals([]));
-  }, [lang]);
 
   if (!sales.length && !deals.length) return null;
   return (

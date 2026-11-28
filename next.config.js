@@ -13,6 +13,10 @@ const nextConfig = {
   poweredByHeader: false,
   async headers() {
     return [{
+      // The offline service worker must always be re-checked, never served stale
+      source: "/sw.js",
+      headers: [{ key: "Cache-Control", value: "no-cache" }],
+    }, {
       source: "/:path*",
       headers: [
         { key: "X-Frame-Options",        value: "SAMEORIGIN" },

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hors ligne · IP ElectroLab</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px;
+           font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+           background: #f9fafb; color: #374151; text-align: center; }
+    .card { max-width: 380px; }
+    h1 { font-size: 20px; color: #111827; margin: 16px 0 6px; }
+    p  { margin: 4px 0; font-size: 14px; color: #6b7280; }
+    .row { margin-top: 22px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    a, button { font: inherit; font-weight: 700; font-size: 14px; border-radius: 16px; padding: 10px 18px;
+                cursor: pointer; text-decoration: none; }
+    button { background: #1d4ed8; color: #fff; border: 0; }
+    a { background: #fff; color: #1d4ed8; border: 1px solid #dbeafe; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 20h.01M8.5 16.43a5 5 0 0 1 7 0M5 12.86a10 10 0 0 1 5.17-2.69M19 12.86a10 10 0 0 0-2-1.5M2 8.82a15 15 0 0 1 4.17-2.65M10.66 5c4.01-.36 8.14.9 11.34 3.76M2 2l20 20"/>
+    </svg>
+    <h1>Pas de connexion</h1>
+    <p>Cette page n'a pas encore été enregistrée sur cet appareil.</p>
+    <p>No connection — this page isn't saved on this device yet.</p>
+    <p dir="rtl">لا يوجد اتصال — هذه الصفحة غير محفوظة على هذا الجهاز بعد.</p>
+    <div class="row">
+      <button onclick="location.reload()">Réessayer · Retry</button>
+      <a href="/boutique">Boutique</a>
+    </div>
+  </div>
+</body>
+</html>
