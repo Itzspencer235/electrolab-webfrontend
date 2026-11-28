@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import Image from 'next/image';
+import ProductImage from '@/components/ProductImage';
 import Link  from 'next/link';
 import {
   ChevronLeft, MessageCircle, ShoppingCart, Heart,
@@ -125,8 +125,9 @@ export default function ProductDetailPage() {
             <div className="relative h-96 bg-white rounded-3xl overflow-hidden
                             border border-gray-100 shadow-sm group">
               {images[selImg] ? (
-                <Image src={images[selImg]} alt={product.name}
-                  fill className="object-cover" />
+                <ProductImage src={images[selImg]} alt={product.name} priority
+                  blurhash={images[selImg] === product.imageUrl ? product.blurhash : undefined}
+                  fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
               ) : (
                 <div className="absolute inset-0 flex items-center justify-center">
                   <Package size={80} className="text-blue-100" />
@@ -160,7 +161,7 @@ export default function ProductDetailPage() {
                   <button key={i} onClick={() => setSelImg(i)}
                     className={`relative w-16 h-16 rounded-2xl overflow-hidden border-2 transition
                       ${selImg === i ? 'border-blue-600 shadow-md' : 'border-gray-200 hover:border-blue-300'}`}>
-                    <Image src={img} alt="" fill className="object-cover" />
+                    <ProductImage src={img} alt="" fill sizes="64px" className="object-cover" />
                   </button>
                 ))}
               </div>
@@ -175,7 +176,7 @@ export default function ProductDetailPage() {
                 <div className="space-y-3">
                   {product.circuitImages.map((img: string, i: number) => (
                     <div key={i} className="relative rounded-2xl overflow-hidden border border-gray-100">
-                      <Image src={img} alt={`Circuit ${i+1}`}
+                      <ProductImage src={img} alt={`Circuit ${i+1}`}
                         width={600} height={300} className="w-full object-contain bg-white" />
                     </div>
                   ))}
@@ -412,7 +413,7 @@ export default function ProductDetailPage() {
               <div className="space-y-4">
                 {product.circuitImages?.map((img: string, i: number) => (
                   <div key={i} className="rounded-2xl overflow-hidden border border-gray-100">
-                    <Image src={img} alt={`Circuit ${i+1}`}
+                    <ProductImage src={img} alt={`Circuit ${i+1}`}
                       width={800} height={500} className="w-full object-contain bg-gray-50" />
                   </div>
                 ))}
@@ -617,8 +618,8 @@ function OrderModal({ product, lang, user, token, onClose }: {
                 <div className="relative w-14 h-14 rounded-xl overflow-hidden
                                 bg-white shrink-0">
                   {product.imageUrl
-                    ? <Image src={product.imageUrl} alt={product.name}
-                        fill className="object-cover" />
+                    ? <ProductImage src={product.imageUrl} alt={product.name} blurhash={product.blurhash}
+                        fill sizes="56px" className="object-cover" />
                     : <Package size={24} className="text-blue-200 m-auto" />}
                 </div>
                 <div className="flex-1 min-w-0">
