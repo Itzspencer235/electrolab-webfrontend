@@ -1,5 +1,5 @@
 'use client';
-import Image from 'next/image';
+import ProductImage from '@/components/ProductImage';
 import Link  from 'next/link';
 import { ShoppingCart, Heart, MessageCircle, Lock, Check, Cpu } from 'lucide-react';
 import { useCart }     from '@/context/CartContext';
@@ -59,7 +59,8 @@ export default function ProductCard({ product }: Props) {
       <Link href={`/boutique/${product._id}`}
         className="block relative m-2 mb-0 aspect-square rounded-2xl bg-gradient-to-br from-slate-50 to-blue-50 overflow-hidden">
         {product.imageUrl ? (
-          <Image src={product.imageUrl} alt={product.name} fill sizes="(max-width: 640px) 50vw, 25vw"
+          <ProductImage src={product.imageUrl} alt={product.name} blurhash={product.blurhash}
+            fill sizes="(max-width: 640px) 50vw, 25vw"
             className="object-contain p-3 group-hover:scale-105 transition-transform duration-500" />
         ) : (
           <div className="absolute inset-0 flex items-center justify-center text-blue-300"><Cpu size={44} /></div>

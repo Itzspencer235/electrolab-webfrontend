@@ -4,7 +4,7 @@ import { useWishlist } from '@/context/WishlistContext';
 import { useCart }     from '@/context/CartContext';
 import { useLang }     from '@/context/LangContext';
 import { formatPrice } from '@/lib/utils';
-import Image from 'next/image';
+import ProductImage from '@/components/ProductImage';
 import Link  from 'next/link';
 
 export default function WishlistDrawer() {
@@ -73,8 +73,8 @@ export default function WishlistDrawer() {
                     onClick={() => wishlist.setOpen(false)}
                     className="relative w-16 h-16 rounded-xl overflow-hidden bg-blue-50 shrink-0">
                     {item.imageUrl ? (
-                      <Image src={item.imageUrl} alt={item.name}
-                        fill className="object-cover" />
+                      <ProductImage src={item.imageUrl} alt={item.name}
+                        fill sizes="64px" className="object-cover" />
                     ) : (
                       <div className="absolute inset-0 flex items-center justify-center text-2xl">
                         🔌

@@ -2,6 +2,7 @@
 import { useEffect, useState }  from 'react';
 import { useRouter }            from 'next/navigation';
 import Image                    from 'next/image';
+import ProductImage from '@/components/ProductImage';
 import Link                     from 'next/link';
 import {
   User, ShoppingBag, Heart, LogOut, Package,
@@ -446,8 +447,8 @@ export default function ProfilPage() {
                     <Link href={`/boutique/${item.id}`}
                       className="block relative h-40 bg-blue-50">
                       {item.imageUrl ? (
-                        <Image src={item.imageUrl} alt={item.name}
-                          fill className="object-cover" />
+                        <ProductImage src={item.imageUrl} alt={item.name}
+                          fill sizes="(max-width: 640px) 100vw, 33vw" className="object-cover" />
                       ) : (
                         <div className="absolute inset-0 flex items-center justify-center text-4xl">
                           🔌
@@ -528,8 +529,8 @@ export default function ProfilPage() {
                   <div className="relative w-16 h-16 rounded-2xl overflow-hidden
                                   bg-blue-50 shrink-0">
                     {item.imageUrl ? (
-                      <Image src={item.imageUrl} alt={item.name}
-                        fill className="object-cover" />
+                      <ProductImage src={item.imageUrl} alt={item.name}
+                        fill sizes="64px" className="object-cover" />
                     ) : (
                       <div className="absolute inset-0 flex items-center
                                       justify-center text-2xl">🔌</div>
